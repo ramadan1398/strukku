@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StrukKu — Baca struk pakai VisionPsy2</title>
+<style>
+:root{--bg:#f4f1e8;--card:#fffdf7;--ink:#23201a;--mut:#6f6a5e;--acc:#177245;--acc2:#0e5132;
+--warn:#b26a00;--bad:#b3261e;--line:#e3ddcf;--chip:#eef5ef}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(135deg,#0e5132,#177245);color:#fff;padding:26px 20px}
+header h1{margin:0;font-size:34px;letter-spacing:.5px}header p{margin:4px 0 0;opacity:.92;max-width:760px}
+.wrap{max-width:1120px;margin:0 auto;padding:18px}
+.banner{border-radius:12px;padding:12px 16px;margin:0 0 16px;font-weight:600}
+.banner.demo{background:#fff3d6;border:1px solid #e5c26b;color:#6b4e00}
+.banner.model{background:#e2f2e7;border:1px solid #8fceaa;color:var(--acc2)}
+.grid{display:grid;grid-template-columns:1fr 1.25fr;gap:16px}@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 2px 10px rgba(60,50,20,.06)}
+.card h2{margin:0 0 4px;font-size:20px}.sub{color:var(--mut);font-size:14px;margin:0 0 12px}
+.drop{border:2px dashed #c9c0a8;border-radius:12px;padding:18px;text-align:center;cursor:pointer;background:#fbf8ef}
+.drop.over{border-color:var(--acc);background:var(--chip)}
+#preview{max-width:100%;max-height:520px;border-radius:10px;display:none;margin:12px auto 0;border:1px solid var(--line)}
+.samples{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+button{font:inherit;font-weight:650;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;background:var(--acc);color:#fff}
+button:hover{background:var(--acc2)}button.ghost{background:#fff;color:var(--acc2);border:1.5px solid var(--acc)}
+button.sample{background:#fff;color:var(--ink);border:1.5px solid var(--line);font-weight:550;padding:8px 12px}
+button.sample.on{border-color:var(--acc);background:var(--chip)}
+button:disabled{opacity:.55;cursor:wait}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+label{font-size:13px;font-weight:650;color:var(--mut);display:block;margin:10px 0 3px}
+input{font:inherit;width:100%;padding:8px 10px;border:1.5px solid var(--line);border-radius:9px;background:#fff}
+input.changed{border-color:var(--warn);background:#fff8e8}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+table{width:100%;border-collapse:collapse;margin-top:8px}th{font-size:12px;color:var(--mut);text-align:left;padding:4px}
+td{padding:3px}td input{padding:7px 8px}.num{text-align:right}
+.del{background:none;color:var(--bad);padding:6px;font-size:18px}
+.status{font-size:19px;font-weight:800}.status.ok{color:var(--acc)}.status.warning{color:var(--warn)}.status.mismatch{color:var(--bad)}
+.check{padding:8px 11px;border-radius:9px;margin:7px 0;font-size:14.5px}
+.check.ok{background:#eef7f0}.check.warning{background:#fff4dc}.check.mismatch{background:#fdeceb}
+.chip{display:inline-block;background:#fff0d6;border:1px solid #e5c26b;color:#6b4e00;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:650;margin:2px}
+pre{background:#26231d;color:#f2ecdc;padding:14px;border-radius:10px;overflow:auto;font-size:13px;max-height:320px}
+details{margin-top:14px}summary{cursor:pointer;font-weight:700}
+.corr li{margin:3px 0}.mut{color:var(--mut);font-size:14px}
+footer{color:var(--mut);font-size:14px;text-align:center;padding:22px}
+</style></head><body>
+<header><h1>🧾 StrukKu</h1>
+<p>Foto struk atau label harga → <b>VisionPsy2</b> (Tether QVAC, jalan lokal) membaca item, total &amp; tanggal →
+StrukKu <b>memeriksa hitungannya</b>, menandai yang tidak cocok / tidak pasti, kamu koreksi, lalu ekspor CSV.
+<br><span style="opacity:.85">Photo of a receipt → local VisionPsy2 extraction → arithmetic validation → human correction → CSV. Nothing leaves your machine.</span></p></header>
+<div class="wrap">
+<div id="banner" class="banner demo">Memeriksa mode… / checking mode…</div>
+<div class="grid">
+<section class="card"><h2>1 · Foto struk <span class="mut">/ receipt photo</span></h2>
+<p class="sub">Unggah foto, atau coba salah satu contoh (termasuk yang buram &amp; promo membingungkan).</p>
+<div class="drop" id="drop">📷 Klik / seret foto ke sini<br><span class="mut">PNG / JPG / WebP, maks ±9 MB</span>
+<input type="file" id="file" accept="image/png,image/jpeg,image/webp" hidden></div>
+<div class="samples" id="samples"></div>
+<img id="preview" alt="Pratinjau struk / receipt preview">
+<div class="row"><button id="extract" disabled>🔍 Baca dengan VisionPsy2 / Extract</button></div>
+<p class="mut" id="hint">Pilih contoh atau unggah foto dulu.</p>
+<details><summary>Jawaban asli model / original model answer</summary><pre id="raw">—</pre></details>
+</section>
+
+<section class="card"><h2>2 · Hasil &amp; koreksi <span class="mut">/ result &amp; correction</span></h2>
+<p class="sub">Semua kolom bisa diubah. Kolom yang kamu koreksi ditandai kuning dan dicatat — tidak disembunyikan.</p>
+<div id="uncertain"></div>
+<div class="two">
+<div><label>Toko / merchant</label><input id="f-merchant"></div>
+<div><label>Tanggal / date (YYYY-MM-DD)</label><input id="f-date" placeholder="2026-12-20"></div>
+</div>
+<table><thead><tr><th>Item</th><th style="width:64px">Qty</th><th style="width:118px">Harga satuan</th>
+<th style="width:118px">Total baris</th><th style="width:36px"></th></tr></thead>
+<tbody id="items"></tbody></table>
+<div class="row"><button class="ghost" id="add">+ Tambah item</button></div>
+<div class="two">
+<div><label>Subtotal (Rp)</label><input id="f-subtotal" class="num" inputmode="numeric"></div>
+<div><label>Diskon / promo (Rp)</label><input id="f-discount" class="num" inputmode="numeric"></div>
+<div><label>Pajak (Rp, kosongkan bila sudah termasuk)</label><input id="f-tax" class="num" inputmode="numeric"></div>
+<div><label>TOTAL (Rp)</label><input id="f-total" class="num" inputmode="numeric"></div>
+<div><label>Tunai / cash (Rp)</label><input id="f-cash" class="num" inputmode="numeric"></div>
+<div><label>Kembali / change (Rp)</label><input id="f-change" class="num" inputmode="numeric"></div>
+</div>
+
+<h2 style="margin-top:22px">3 · Pemeriksaan hitungan <span class="mut">/ arithmetic check</span></h2>
+<div class="status" id="vstatus">Belum ada hasil.</div>
+<div id="checks"></div>
+<div id="corrbox"></div>
+<div class="row">
+<button id="csv">⬇ Ekspor CSV</button>
+<button class="ghost" id="json">⬇ JSON</button>
+<button class="ghost" id="snippet">📋 Salin cuplikan RESULTS.md</button>
+</div><p class="mut" id="msg"></p>
+</section></div></div>
+<footer>StrukKu · VisionPsy Hackathon (Everyday apps) · VisionPsy2 berjalan lokal lewat llama.cpp — foto tidak dikirim ke cloud.</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+let imageData=null, sampleId=null, sampleTitle='', original=null, rawText='', mode='demo', lastValidation=null;
+const FIELDS=['merchant','date','subtotal','discount','tax','total','cash','change'];
+const num=v=>{const n=parseFloat(String(v).replace(/[^0-9.-]/g,''));return Number.isFinite(n)?n:null};
+
+fetch('/api/healthz').then(r=>r.json()).then(h=>{
+  mode=h.mode; const b=$('banner');
+  if(h.mode==='model'){b.className='banner model';b.textContent=`✅ MODE MODEL — VisionPsy2 (${h.model}) terhubung lewat llama.cpp lokal. Foto diproses di mesin ini.`;}
+  else{b.className='banner demo';b.textContent='⚠️ MODE DEMO — server model belum terhubung (VISIONPSY_ENDPOINT kosong). Hasil di bawah adalah data contoh simulasi, BUKAN bacaan VisionPsy2 dan bukan bacaan fotomu. Lihat README untuk menjalankan model asli.';}
+}).catch(()=>{$('banner').textContent='Server tidak terjangkau.'});
+
+fetch('/api/samples').then(r=>r.json()).then(async({samples})=>{
+  const btns=samples.map(s=>{const b=document.createElement('button');b.className='sample';b.textContent=s.title.split('—')[0].trim();
+    b.title=s.difficulty;b.onclick=()=>loadSample(s,b);$('samples').appendChild(b);return b;});
+  // Deep link for demos/screenshots: /?sample=blurry&auto=1
+  const q=new URLSearchParams(location.search), i=samples.findIndex(s=>s.id===q.get('sample'));
+  if(i>=0){await loadSample(samples[i],btns[i]);if(q.get('auto'))$('extract').click();}
+});
+async function loadSample(s,btn){
+  document.querySelectorAll('.sample').forEach(x=>x.classList.remove('on'));btn.classList.add('on');
+  sampleId=s.id;sampleTitle=s.title;
+  const blob=await(await fetch(s.url)).blob();
+  imageData=await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(blob);});
+  showPreview();$('hint').textContent=s.title+' — '+s.difficulty;
+}
+function showPreview(){$('preview').src=imageData;$('preview').style.display='block';$('extract').disabled=false;}
+const drop=$('drop'),file=$('file');
+drop.onclick=()=>file.click();
+['dragover','dragleave','drop'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.toggle('over',e==='dragover');
+  if(e==='drop'&&ev.dataTransfer.files[0])readFile(ev.dataTransfer.files[0]);}));
+file.onchange=()=>file.files[0]&&readFile(file.files[0]);
+function readFile(f){sampleId=null;sampleTitle=f.name;document.querySelectorAll('.sample').forEach(x=>x.classList.remove('on'));
+  const fr=new FileReader();fr.onload=()=>{imageData=fr.result;showPreview();$('hint').textContent=f.name;};fr.readAsDataURL(f);}
+
+$('extract').onclick=async()=>{
+  const btn=$('extract');btn.disabled=true;btn.textContent='⏳ VisionPsy2 membaca… / reading…';
+  try{
+    const r=await fetch('/api/extract',{method:'POST',headers:{'content-type':'application/json'},
+      body:JSON.stringify({image:imageData,sampleId})});
+    const d=await r.json();
+    if(!r.ok||!d.receipt){$('msg').textContent='❌ '+(d.error||('HTTP '+r.status));if(d.raw)$('raw').textContent=d.raw;return;}
+    mode=d.mode;rawText=d.raw||'';$('raw').textContent=rawText;
+    original=JSON.parse(JSON.stringify(d.receipt));
+    fillForm(d.receipt);renderValidation(d.validation,[]);
+    $('msg').textContent=d.mode==='demo'?('⚠️ '+d.warning)
+      :`✅ Dibaca ${d.model} dalam ${((d.latency_ms||0)/1000).toFixed(1)} dtk (lokal).`;
+    const u=d.receipt.uncertain_fields||[];
+    $('uncertain').innerHTML=u.length?('<b>Model tidak yakin / uncertain:</b> '+u.map(x=>`<span class="chip">${esc(x)}</span>`).join('')):'';
+  }catch(e){$('msg').textContent='❌ '+e.message;}
+  finally{btn.disabled=false;btn.textContent='🔍 Baca dengan VisionPsy2 / Extract';}
+};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function fillForm(r){
+  FIELDS.forEach(k=>$('f-'+k).value=r[k]??'');
+  $('items').innerHTML='';(r.items||[]).forEach(it=>addRow(it));
+  markChanged();
+}
+function addRow(it={name:'',qty:1,unit_price:'',line_total:''}){
+  const tr=document.createElement('tr');
+  tr.innerHTML=`<td><input class="i-name" value="${esc(it.name??'')}"></td>
+  <td><input class="i-qty num" inputmode="decimal" value="${it.qty??1}"></td>
+  <td><input class="i-unit num" inputmode="numeric" value="${it.unit_price??''}"></td>
+  <td><input class="i-line num" inputmode="numeric" value="${it.line_total??''}"></td>
+  <td><button class="del" title="Hapus baris">×</button></td>`;
+  tr.querySelector('.del').onclick=()=>{tr.remove();scheduleValidate();};
+  tr.addEventListener('input',scheduleValidate);$('items').appendChild(tr);
+}
+$('add').onclick=()=>{addRow();scheduleValidate();};
+FIELDS.forEach(k=>$('f-'+k).addEventListener('input',scheduleValidate));
+
+function readForm(){
+  const r={currency:'IDR',uncertain_fields:original?.uncertain_fields||[],items:[]};
+  FIELDS.forEach(k=>r[k]=(k==='merchant'||k==='date')?($('f-'+k).value.trim()||null):num($('f-'+k).value));
+  document.querySelectorAll('#items tr').forEach(tr=>r.items.push({
+    name:tr.querySelector('.i-name').value.trim(),
+    qty:num(tr.querySelector('.i-qty').value)??1,
+    unit_price:num(tr.querySelector('.i-unit').value),
+    line_total:num(tr.querySelector('.i-line').value)}));
+  return r;
+}
+function markChanged(){
+  if(!original)return;
+  FIELDS.forEach(k=>$('f-'+k).classList.toggle('changed',String(original[k]??'')!==String(readForm()[k]??'')));
+  document.querySelectorAll('#items tr').forEach((tr,i)=>{
+    const o=original.items?.[i];if(!o)return;
+    const cur={name:tr.querySelector('.i-name').value,qty:num(tr.querySelector('.i-qty').value),
+      unit_price:num(tr.querySelector('.i-unit').value),line_total:num(tr.querySelector('.i-line').value)};
+    [['.i-name','name'],['.i-qty','qty'],['.i-unit','unit_price'],['.i-line','line_total']]
+      .forEach(([sel,k])=>tr.querySelector(sel).classList.toggle('changed',String(o[k]??'')!==String(cur[k]??'')));
+  });
+}
+let timer=null;
+function scheduleValidate(){markChanged();clearTimeout(timer);timer=setTimeout(async()=>{
+  const receipt=readForm();
+  const r=await fetch('/api/validate',{method:'POST',headers:{'content-type':'application/json'},
+    body:JSON.stringify({receipt,original})});
+  const d=await r.json();renderValidation(d.validation,d.corrections||[]);
+},350);}
+function renderValidation(v,corrections){
+  if(!v)return;lastValidation=v;
+  const label={ok:'✅ Hitungan cocok / arithmetic OK',warning:'⚠️ Perlu dicek / needs a look',
+    mismatch:'❌ Hitungan TIDAK cocok / mismatch'}[v.status];
+  $('vstatus').className='status '+v.status;
+  $('vstatus').textContent=`${label} · skor ${v.score}/100`;
+  $('checks').innerHTML=v.checks.map(c=>
+    `<div class="check ${c.status}">${{ok:'✅',warning:'⚠️',mismatch:'❌'}[c.status]} ${esc(c.message)}</div>`).join('');
+  $('corrbox').innerHTML=corrections.length
+    ?`<h3>Koreksi manusia / corrections (${corrections.length})</h3><ul class="corr">`+
+      corrections.map(c=>`<li><code>${esc(c.field)}</code>: <s>${esc(c.from??'—')}</s> → <b>${esc(c.to??'—')}</b></li>`).join('')+'</ul>'
+    :(original?'<p class="mut">Belum ada koreksi dari hasil asli.</p>':'');
+  markChanged();
+}
+function download(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();URL.revokeObjectURL(a.href);}
+$('csv').onclick=async()=>{const r=await fetch('/api/export.csv',{method:'POST',headers:{'content-type':'application/json'},
+  body:JSON.stringify({receipt:readForm()})});download('strukku-receipt.csv',await r.blob());};
+$('json').onclick=()=>download('strukku-receipt.json',new Blob([JSON.stringify(readForm(),null,2)],{type:'application/json'}));
+$('snippet').onclick=async()=>{
+  const receipt=readForm();
+  const r=await fetch('/api/validate',{method:'POST',headers:{'content-type':'application/json'},
+    body:JSON.stringify({receipt,original})});const d=await r.json();
+  const corr=(d.corrections||[]).map(c=>`- ✏️ CORRECTED \`${c.field}\`: ${c.from??'—'} → ${c.to??'—'}`).join('\n')||'- (no corrections)';
+  const md=`### ${sampleTitle||'Receipt'} (${mode==='demo'?'DEMO — simulated, not model output':'VisionPsy2'})\n\n`+
+   `**Expected (ground truth):** _fill in_\n\n**Original model answer:**\n\n\`\`\`json\n${rawText||'(none)'}\n\`\`\`\n\n`+
+   `**Final result (after correction):**\n\n\`\`\`json\n${JSON.stringify(receipt,null,2)}\n\`\`\`\n\n`+
+   `**Corrections marked:**\n${corr}\n\n**Validation:** ${d.validation.status} (score ${d.validation.score}/100)\n`;
+  await navigator.clipboard.writeText(md);
+  $('msg').textContent='📋 Cuplikan RESULTS.md tersalin — tempel ke RESULTS.md, lalu isi ground truth-nya.';
+};
+fillForm({items:[{name:'(hasil akan muncul di sini)',qty:1,unit_price:null,line_total:null}]});
+</script></body></html>

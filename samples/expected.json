@@ -1,0 +1,257 @@
+{
+  "samples": [
+    {
+      "id": "clean",
+      "file": "1-clean.png",
+      "title": "Clean receipt — Toko Berkah Jaya",
+      "difficulty": "easy: straight, high contrast, no promo lines",
+      "ground_truth": {
+        "merchant": "TOKO BERKAH JAYA",
+        "date": "2026-12-20",
+        "currency": "IDR",
+        "items": [
+          {
+            "name": "Beras Premium 5kg",
+            "qty": 1,
+            "unit_price": 72500,
+            "line_total": 72500
+          },
+          {
+            "name": "Minyak Goreng 2L",
+            "qty": 1,
+            "unit_price": 42500,
+            "line_total": 42500
+          },
+          {
+            "name": "Telur Ayam 1kg",
+            "qty": 2,
+            "unit_price": 28500,
+            "line_total": 57000
+          },
+          {
+            "name": "Gula Pasir 1kg",
+            "qty": 1,
+            "unit_price": 17500,
+            "line_total": 17500
+          }
+        ],
+        "subtotal": 189500,
+        "discount": null,
+        "tax": null,
+        "total": 189500,
+        "cash": 200000,
+        "change": 10500,
+        "uncertain_fields": []
+      },
+      "demo_extraction": {
+        "merchant": "TOKO BERKAH JAYA",
+        "date": "2026-12-20",
+        "currency": "IDR",
+        "items": [
+          {
+            "name": "Beras Premium 5kg",
+            "qty": 1,
+            "unit_price": 72500,
+            "line_total": 72500
+          },
+          {
+            "name": "Minyak Goreng 2L",
+            "qty": 1,
+            "unit_price": 42500,
+            "line_total": 42500
+          },
+          {
+            "name": "Telur Ayam 1kg",
+            "qty": 2,
+            "unit_price": 28500,
+            "line_total": 57000
+          },
+          {
+            "name": "Gula Pasir 1kg",
+            "qty": 1,
+            "unit_price": 17500,
+            "line_total": 17500
+          }
+        ],
+        "subtotal": 189500,
+        "discount": null,
+        "tax": null,
+        "total": 189500,
+        "cash": 200000,
+        "change": 10500,
+        "uncertain_fields": []
+      },
+      "demo_note": "Simulated demo extraction (not model output): reads everything correctly."
+    },
+    {
+      "id": "blurry",
+      "file": "2-blurry-rotated.png",
+      "title": "Blurry + rotated receipt — Warung Kopi Senja",
+      "difficulty": "hard: rotated -4 degrees, gaussian blur, washed-out contrast",
+      "ground_truth": {
+        "merchant": "WARUNG KOPI SENJA",
+        "date": "2026-12-21",
+        "currency": "IDR",
+        "items": [
+          {
+            "name": "Kopi Tubruk",
+            "qty": 2,
+            "unit_price": 15000,
+            "line_total": 30000
+          },
+          {
+            "name": "Roti Bakar Coklat",
+            "qty": 1,
+            "unit_price": 18000,
+            "line_total": 18000
+          },
+          {
+            "name": "Air Mineral 600ml",
+            "qty": 2,
+            "unit_price": 6000,
+            "line_total": 12000
+          },
+          {
+            "name": "Pisang Goreng",
+            "qty": 1,
+            "unit_price": 12000,
+            "line_total": 12000
+          }
+        ],
+        "subtotal": null,
+        "discount": null,
+        "tax": null,
+        "total": 72000,
+        "cash": 100000,
+        "change": 28000,
+        "uncertain_fields": []
+      },
+      "demo_extraction": {
+        "merchant": "WARUNG KOPI SENJA",
+        "date": "2026-12-21",
+        "currency": "IDR",
+        "items": [
+          {
+            "name": "Kopi Tubruk",
+            "qty": 2,
+            "unit_price": 15000,
+            "line_total": 30000
+          },
+          {
+            "name": "Roti Bakar Coklat",
+            "qty": 1,
+            "unit_price": 18000,
+            "line_total": 18000
+          },
+          {
+            "name": "Air Mineral 600ml",
+            "qty": 2,
+            "unit_price": 8000,
+            "line_total": 12000
+          },
+          {
+            "name": "Pisang Goreng",
+            "qty": 1,
+            "unit_price": 12000,
+            "line_total": 12000
+          }
+        ],
+        "subtotal": null,
+        "discount": null,
+        "tax": null,
+        "total": 72000,
+        "cash": 100000,
+        "change": 28000,
+        "uncertain_fields": [
+          "items[2].unit_price"
+        ]
+      },
+      "demo_note": "Simulated demo extraction (not model output): blur causes one misread (Air Mineral 6.000 -> 8.000); arithmetic validation must flag it."
+    },
+    {
+      "id": "promo",
+      "file": "3-confusing-promo.png",
+      "title": "Confusing promo receipt — Minimarket Ceria",
+      "difficulty": "confusing: strikethrough old price, promo discount line, 'ANDA HEMAT' savings line, tax-included note",
+      "ground_truth": {
+        "merchant": "MINIMARKET CERIA",
+        "date": "2026-12-22",
+        "currency": "IDR",
+        "items": [
+          {
+            "name": "Shampoo 250ml",
+            "qty": 1,
+            "unit_price": 38900,
+            "line_total": 38900
+          },
+          {
+            "name": "Sabun Mandi",
+            "qty": 3,
+            "unit_price": 6500,
+            "line_total": 19500
+          },
+          {
+            "name": "Susu UHT Coklat 1L",
+            "qty": 2,
+            "unit_price": 21500,
+            "line_total": 43000
+          },
+          {
+            "name": "Roti Tawar",
+            "qty": 1,
+            "unit_price": 16500,
+            "line_total": 16500
+          }
+        ],
+        "subtotal": 117900,
+        "discount": 15000,
+        "tax": null,
+        "total": 102900,
+        "cash": 110000,
+        "change": 7100,
+        "uncertain_fields": []
+      },
+      "demo_extraction": {
+        "merchant": "MINIMARKET CERIA",
+        "date": "2026-12-22",
+        "currency": "IDR",
+        "items": [
+          {
+            "name": "Shampoo 250ml",
+            "qty": 1,
+            "unit_price": 38900,
+            "line_total": 38900
+          },
+          {
+            "name": "Sabun Mandi",
+            "qty": 3,
+            "unit_price": 6500,
+            "line_total": 19500
+          },
+          {
+            "name": "Susu UHT Coklat 1L",
+            "qty": 2,
+            "unit_price": 21500,
+            "line_total": 43000
+          },
+          {
+            "name": "Roti Tawar",
+            "qty": 1,
+            "unit_price": 16500,
+            "line_total": 16500
+          }
+        ],
+        "subtotal": 117900,
+        "discount": 15000,
+        "tax": null,
+        "total": 102900,
+        "cash": 110000,
+        "change": 7100,
+        "uncertain_fields": [
+          "discount"
+        ]
+      },
+      "demo_note": "Simulated demo extraction (not model output): promo handled, but the discount field is marked uncertain for human verification."
+    }
+  ]
+}
